@@ -1,0 +1,238 @@
+---
+title: '8'
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+## 1. INTRODUCTION.
+
+
+## 3. ANALYSIS.
+## 3.1 - Fit a suitable linear regression model.
+```{r}
+library(readxl)
+data <- read_excel("C:/Users/raghu/OneDrive/Desktop/STUDIES/Guithub + Practical college/practicals/R programming/Lab-8/Clathrate_Formation_Data .xlsx")
+head(data)
+```
+## Dimension
+```{r}
+dim(data)
+```
+## Structure
+```{r}
+str(data)
+```
+## correlation matrix
+```{r}
+library(Hmisc)
+data_cor <- data[,c("y","x1","x2")]
+pairs(data_cor[1:3])
+round(cor(data_cor),2)
+```
+## variable selection
+
+```{r}
+fitstart <- lm(y~1,data = data)
+full <- lm(y~., data = data)
+
+```
+#forward selection regression
+```{r}
+fwd <- step(fitstart,
+            scope = formula(full),
+            direction = "forward")
+summary(fwd)
+```
+## backward elimination
+```{r}
+bwd <- step(full,
+            direction = "backward")
+summary(bwd)
+```
+## stepwise
+```{r}
+swd <- fwd <- step(full,
+            direction = "both")
+summary(swd)
+```
+## interpretation
+BY variable selection process my best suitable model is
+y =  x2
+
+```{r}
+## fiting the model
+model <- lm(y ~ x2, data = data)
+summary(model)
+```
+## 3.2-normality check
+```{r}
+library(lmtest)
+
+shapiro.test(resid(model))
+qqnorm(resid(model))
+qqline(resid(model))
+```
+## 3.3-checking for constant variance
+```{r}
+plot(fitted.values(model), resid(model))
+abline(h=0,col='blue',lwd=2)
+library(lmtest)
+bptest(model)
+```
+## 3.4-checking the serial correlation among the errors.
+```{r}
+dwtest(model)
+acf(resid(model))
+```
+## Interpretation for original model
+NORMALITY
+ H0:The errors are normally distributed.
+ H1: The errors are not normally distributed.
+Since my p-value(0.000007) < 0.05, we can conclude that errors is not  normally distributed, and is also verified by doing the qq plot.
+CONSTANT VARAINCE
+ H0:The errors are following constant varinace.
+ H1: The errors are not following constant varinace.
+ since the p-value(0.01643) < 0.05 , we can conclude that we reject the null hypothesis and state that the errors are not following constant variance.
+COREELATION
+ H0: There is no autocorrelation among the residuals.
+ H1: There is positive autocorrelation among the residuals.
+Sinve my p-value(0.5618) > 0.05, we fail to reject the null hyppothesis, therefore we can state that the errors are not correlated among each other.
+
+## 3.5-remedials for correcting the violation of constant variance.
+## 3.5.1-Transforming the model to log(y).
+```{r}
+model1 <- lm(log(y)~x2,data = data)
+summary(model1)
+```
+## checking the normality for transformed model log(y).
+```{r}
+res1 <- model1$residuals
+shapiro.test(res1)
+qqnorm(res1)
+qqline(res1)
+```
+## checking contant varinace for tranformed model log(y).
+```{r}
+plot(fitted.values(model1),res1)
+abline(h=0,col='blue',lwd=2)
+bptest(model1)
+```
+## chekcing the correlation among errors for the transformed variable log(y).
+```{r}
+dwtest(model1)
+acf(res1)
+```
+## Interpretation for transformed model (log(y))
+NORMALITY
+ H0:The errors are normally distributed.
+ H1: The errors are not normally distributed.
+Since my p-value(0.02491) < 0.05, we can conclude that errors are not normally distributed, and is also verified by doing the qq plot.
+CONSTANT VARAINCE
+ H0:The errors are following constant varinace.
+ H1: The errors are not following constant varinace.
+ since the p-value(0.008) < 0.05 , we can conclude that we reject the null hypothesis and state that the errors are not following constant variance.
+COREELATION
+ H0: There is no autocorrelation among the residuals.
+ H1: There is positive autocorrelation among the residuals.
+Sinve my p-value(0.5343) > 0.05, we fail to reject the null hyppothesis, therefore we can state that the errors are not correlated among each other.
+
+## 3.5.2-Transforming the model to sqrt(y).
+```{r}
+model2 <- lm(sqrt(y)~x2,data = data)
+summary(model2)
+```
+## checking the normality for transformed model sqrt(y).
+```{r}
+res2 <- model2$residuals
+shapiro.test(res2)
+qqnorm(res2)
+qqline(res2)
+```
+## checking contant varinace for tranformed model sqrt(y).
+```{r}
+plot(fitted.values(model2),res2)
+abline(h=0,col='blue',lwd=2)
+bptest(model2)
+```
+## chekcing the correlation among errors for the transformed variable sqrt(y).
+```{r}
+dwtest(model2)
+acf(res2)
+```
+## Interpretation for transformed model (sqrt(y))
+NORMALITY
+ H0:The errors are normally distributed.
+ H1: The errors are not normally distributed.
+Since my p-value(0.03624) < 0.05, we can conclude that errors are not normally distributed, and is also verified by doing the qq plot.
+CONSTANT VARAINCE
+ H0:The errors are following constant variance.
+ H1: The errors are not following constant variance.
+ since the p-value(0.0060) < 0.05 , we can conclude that we reject the null hypothesis and state that the errors are not following constant variance.
+COREELATION
+ H0: There is no autocorrelation among the residuals.
+ H1: There is positive autocorrelation among the residuals.
+Sinve my p-value(0.3299) > 0.05, we fail to reject the null hyppothesis, therefore we can state that the errors are not correlated among each other.
+
+## 3.5.3 - Transforming the model to 1/y.
+```{r}
+model3 <- lm((1/y)~x2,data = data)
+summary(model3)
+```
+## checking the normality for transformed model 1/(y).
+```{r}
+res3 <- model3$residuals
+shapiro.test(res3)
+qqnorm(res3)
+qqline(res3)
+```
+## checking contant varinace for tranformed model 1/(y).
+```{r}
+plot(fitted.values(model3),res3)
+abline(h=0,col='blue',lwd=2)
+bptest(model3)
+```
+## chekcing the correlation among errors for the transformed variable 1/(y).
+```{r}
+dwtest(model3)
+acf(res3)
+```
+## Interpretation for transformed model 1/(y).
+NORMALITY
+ H0:The errors are normally distributed.
+ H1: The errors are not normally distributed.
+Since my p-value(0.000022) < 0.05, we can conclude that errors are not normally distributed, and is also verified by doing the qq plot.
+CONSTANT VARAINCE
+ H0:The errors are following constant varinace.
+ H1: The errors are not following constant varinace.
+ since the p-value(0.1358) > 0.05 , we can conclude that we fail to reject the null hypothesis and state that the errors are  following constant variance.
+COREELATION
+ H0: There is no autocorrelation among the residuals.
+ H1: There is positive autocorrelation among the residuals.
+Sinve my p-value(0.0008383) < 0.05, we  reject the null hyppothesis, therefore we can state that the errors are  correlated among each other.
+
+## Interpretation
+Sinvce in my all three simple transformation its getting vioalted we are going to do boxcox transformation.
+
+## BOX -COX Trasformation
+```{r}
+library(MASS)
+bc <- boxcox(model,lambda=seq(-5,5,0.1),plotit=TRUE)
+lambda<-bc$x[which.max(bc$y)]
+y_new <- (data$y^lambda -1)/lambda
+
+fitallnew<-lm(y_new ~ x2, data = data)
+fitstartnew<-lm(y_new~1,data=data)
+
+modelnew<-step(fitstartnew,scope=formula(fitallnew),direction="forward")
+summary(modelnew)
+```
+## Checking the assumption
+```{r}
+shapiro.test(resid(modelnew))
+library(lmtest)
+bptest(fwd)
+dwtest(fwd)
+```
+## Conclusion
+After doing the box cox tranformation we can see that the errors are follwing the normal distribution and the errors are not following constant variance and the errors are not correlated among each other.
+** In this case, we tend to use weighted least square method to make the varaince as constant**
